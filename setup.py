@@ -22,6 +22,22 @@ except ImportError:
     print("*" * 70 + "\n\n")
     exit(1)
 
+cuda_home = os.environ.get("CUDA_HOME") or os.environ.get("CUDA_PATH")
+extra_include_dirs = []
+extra_library_dirs = []
+
+if cuda_home:
+    cuda_target_include = os.path.join(cuda_home, "targets", "x86_64-linux", "include")
+    cuda_target_lib = os.path.join(cuda_home, "targets", "x86_64-linux", "lib")
+    cuda_target_lib_stubs = os.path.join(cuda_target_lib, "stubs")
+
+    if os.path.isdir(cuda_target_include):
+        extra_include_dirs.append(cuda_target_include)
+    if os.path.isdir(cuda_target_lib):
+        extra_library_dirs.append(cuda_target_lib)
+    if os.path.isdir(cuda_target_lib_stubs):
+        extra_library_dirs.append(cuda_target_lib_stubs)
+
 setuptools.setup(
     ext_modules=[
         CUDAExtension(
@@ -43,6 +59,8 @@ setuptools.setup(
                 "csrc/torch/torch_rasterize.cpp",
                 "csrc/torch/torch_texture.cpp",
             ],
+            include_dirs=extra_include_dirs,
+            library_dirs=extra_library_dirs,
             extra_compile_args={
                 "cxx": ["-DNVDR_TORCH"]
                 # Disable warnings in torch headers.
